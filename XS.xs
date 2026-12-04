@@ -165,10 +165,12 @@ S_nv_is_integer(pTHX_ NV const nv) {
         return TRUE;
     }
     else {
-        char buf[64];  /* Must fit sprintf/Gconvert of longest NV */
-        const char* p;
-        (void)Gconvert(nv, NV_DIG, 0, buf);
-        return S_pv_is_integer(aTHX_ buf);
+        /* Let perl stringify the NV, as the pure-Perl check does.
+         * Gconvert takes a double, which an NV is not on perls built
+         * with -Dusequadmath: there it produced a string that passed
+         * for an integer even for 1.5. */
+        SV* const tmp = sv_2mortal(newSVnv(nv));
+        return S_pv_is_integer(aTHX_ SvPV_nolen(tmp));
     }
 }
 
